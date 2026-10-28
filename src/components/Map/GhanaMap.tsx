@@ -25,7 +25,7 @@ import WaterBodiesLayer from "./WaterBodiesLayer";
 import MapZoomControls from "./MapZoomControls";
 import CoastlineLayer from "./CoastlineLayer";
 import GraticuleLayer from "./GraticuleLayer";
-import VectorBaseMap from "./VectorBaseMap";
+import BaseMap from "./BaseMap";
 import type { DataPoint } from "../../utils/idwInterpolation";
 import "leaflet/dist/leaflet.css";
 
@@ -327,8 +327,8 @@ const GhanaMap: React.FC<GhanaMapProps> = ({
     >
       <FitBounds />
 
-      {/* Light basemap: fast raster tiles, upgraded to OpenFreeMap Positron */}
-      <VectorBaseMap onReady={onBasemapReady} />
+      {/* Light basemap: Esri World Light Gray raster tiles */}
+      <BaseMap onReady={onBasemapReady} />
 
       {/* Fallback display mode: centroid-based interpolation */}
       {displayMode === "interpolated" && dataPoints.length > 0 && (

@@ -40,8 +40,21 @@ test("basemap hints are only added on the Map Viewer", async () => {
   const html = await readSource("../index.html");
 
   assert.match(html, /if \(!\/\^\\\/map\\\/\?\$\/\.test\(window\.location\.pathname\)\) return;/);
-  assert.doesNotMatch(html, /<link rel="preload"[^>]*openfreemap/);
-  assert.doesNotMatch(html, /<link rel="preconnect" href="https:\/\/tiles\.openfreemap\.org"/);
+  assert.match(html, /link\.href = "https:\/\/server\.arcgisonline\.com";/);
+  assert.doesNotMatch(html, /<link rel="preconnect" href="https:\/\/server\.arcgisonline\.com"/);
+});
+
+test("the basemap is Esri raster tiles only, with no MapLibre", async () => {
+  const [pkg, html, baseMap] = await Promise.all([
+    readSource("../package.json"),
+    readSource("../index.html"),
+    readSource("../src/components/Map/BaseMap.tsx"),
+  ]);
+
+  assert.doesNotMatch(pkg, /maplibre/);
+  assert.doesNotMatch(html, /openfreemap/);
+  assert.match(baseMap, /L\.tileLayer\(BASEMAP_URL,/);
+  assert.match(baseMap, /attribution: BASEMAP_ATTRIBUTION,/);
 });
 
 test("the dashboard dropdown uses the names-only district list", async () => {
