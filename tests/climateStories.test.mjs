@@ -14,20 +14,19 @@ test("aligns Accra with its youth climate advocacy video", async () => {
   assert.ok(accraStory, "the existing Accra story should remain present");
   assert.match(accraStory, /title: "Climate Change Advocacy with Kids"/);
   assert.match(accraStory, /category: "Youth Climate Action"/);
-  assert.match(accraStory, /videoUrl: "https:\/\/www\.dailymotion\.com\/video\/x8zk95s"/);
-  assert.match(accraStory, /Chelsea Boakye/);
+  assert.match(accraStory, /videoUrl: "https:\/\/www\.youtube\.com\/watch\?v=rO-7OrG_FcQ"/);
   assert.match(accraStory, /Nakeeyat/);
   assert.match(accraStory, /COP27/);
 });
 
-test("uses the West African extreme heat report for Tema", async () => {
+test("uses the Greater Accra extreme heat report for Tema", async () => {
   const storiesSource = await readSource("../src/data/climateStories.ts");
   const temaStory = storiesSource.match(
     /id: "tema-industrial-heat",[\s\S]*?\n  },/,
   )?.[0];
 
   assert.ok(temaStory, "the existing Tema story should remain present");
-  assert.match(temaStory, /videoUrl: "https:\/\/www\.dailymotion\.com\/video\/x8x3gj4"/);
+  assert.match(temaStory, /videoUrl: "https:\/\/www\.youtube\.com\/watch\?v=Jras9ABSuCA"/);
 });
 
 test("gives every current story a full-story destination", async () => {

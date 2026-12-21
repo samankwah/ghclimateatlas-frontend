@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import type { ClimateStory } from "../../types/story";
 import { caseStudyPath } from "../../utils/publicRouting";
-import { getEmbeddedVideoUrl } from "../../utils/storyMedia";
+import { getEmbeddedVideoUrl, getHostedVideoSiteName } from "../../utils/storyMedia";
 import AtlasIcon from "./AtlasIcon";
 import RouteLink from "./RouteLink";
 
@@ -93,7 +93,16 @@ const StoryVideoModal = ({
           ) : (
             <div className="story-video-dialog__unavailable" role="status">
               <AtlasIcon name="play" size={30} />
-              <p>This video is currently unavailable.</p>
+              {story.videoUrl ? (
+                <p>
+                  This video can't play here.{" "}
+                  <a href={story.videoUrl} target="_blank" rel="noopener noreferrer">
+                    Watch it on {getHostedVideoSiteName(story.videoUrl)} ↗
+                  </a>
+                </p>
+              ) : (
+                <p>This video is currently unavailable.</p>
+              )}
             </div>
           )}
         </div>

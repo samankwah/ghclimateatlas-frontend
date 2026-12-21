@@ -4,7 +4,7 @@ import { Marker } from "react-leaflet";
 import L from "leaflet";
 import { CLIMATE_STORIES } from "../../data/climateStories";
 import type { ClimateStory } from "../../types/story";
-import { getEmbeddedVideoUrl, getHostedVideoThumbnail } from "../../utils/storyMedia";
+import HostedStoryVideo from "./HostedStoryVideo";
 
 interface ClimateStoryMarkersProps {
   visible: boolean;
@@ -62,9 +62,6 @@ const ClimateStoryMarkers: React.FC<ClimateStoryMarkersProps> = ({
   visible,
 }) => {
   const [activeStory, setActiveStory] = useState<ClimateStory | null>(null);
-  // Hosted players load on click: an idle Dailymotion embed shows a still
-  // card with no play button, and the iframe is heavy to load up front.
-  const [playingStoryId, setPlayingStoryId] = useState<string | null>(null);
   const fullStoryUrl = activeStory?.externalUrl || activeStory?.videoUrl;
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -143,36 +140,11 @@ const ClimateStoryMarkers: React.FC<ClimateStoryMarkersProps> = ({
                 </div>
               )}
               {!activeStory.videoSrc && activeStory.videoUrl && (
-                <div className="story-popup-video">
-                  {playingStoryId === activeStory.id ? (
-                    <iframe
-                      src={getEmbeddedVideoUrl(activeStory.videoUrl, true)}
-                      title={activeStory.title}
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture"
-                      allowFullScreen
-                      referrerPolicy="strict-origin-when-cross-origin"
-                    />
-                  ) : (
-                    <button
-                      type="button"
-                      className="story-popup-video-start"
-                      aria-label={`Play video: ${activeStory.title}`}
-                      onClick={() => setPlayingStoryId(activeStory.id)}
-                    >
-                      {getHostedVideoThumbnail(activeStory.videoUrl) && (
-                        <img
-                          src={getHostedVideoThumbnail(activeStory.videoUrl)}
-                          alt=""
-                          loading="lazy"
-                          referrerPolicy="no-referrer"
-                        />
-                      )}
-                      <span className="story-popup-video-play" aria-hidden="true">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
-                      </span>
-                    </button>
-                  )}
-                </div>
+                <HostedStoryVideo
+                  key={activeStory.id}
+                  title={activeStory.title}
+                  videoUrl={activeStory.videoUrl}
+                />
               )}
               {fullStoryUrl && (
                 <a
