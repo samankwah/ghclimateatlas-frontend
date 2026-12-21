@@ -177,6 +177,7 @@ const ClimateStoryMarkers: React.FC<ClimateStoryMarkersProps> = ({
                     loop
                     muted
                     playsInline
+                    poster={activeStory.poster?.large}
                     preload="metadata"
                     style={{ width: "100%", borderRadius: "10px" }}
                   />
