@@ -149,10 +149,18 @@ body.public-route #root { width: 100%; min-height: 100%; height: auto; }
   display: grid;
   overflow: hidden;
   place-items: center;
-  background-position: center;
-  background-size: cover;
   color: white;
   isolation: isolate;
+}
+
+.home-hero__image {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
 }
 
 .home-hero__veil {
@@ -160,8 +168,8 @@ body.public-route #root { width: 100%; min-height: 100%; height: auto; }
   z-index: -1;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(2, 41, 62, .18), rgba(2, 44, 64, .08) 50%, rgba(1, 30, 45, .3)),
-    radial-gradient(ellipse at center, rgba(2, 28, 44, .22), transparent 65%);
+    linear-gradient(180deg, rgba(2, 41, 62, .22), rgba(2, 44, 64, .14) 50%, rgba(1, 30, 45, .42)),
+    radial-gradient(ellipse at center, rgba(2, 28, 44, .34), transparent 65%);
 }
 
 .home-agency {
@@ -193,6 +201,12 @@ body.public-route #root { width: 100%; min-height: 100%; height: auto; }
 .home-hero__content > p:last-of-type { max-width: 650px; margin-inline: auto; color: rgba(255,255,255,.9); font-size: clamp(.98rem, 1.5vw, 1.16rem); }
 .hero-actions { display: flex; margin-top: 32px; justify-content: center; gap: 12px; }
 .home-hero__credit { position: absolute; right: 34px; bottom: 24px; color: rgba(255,255,255,.68); font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; }
+.home-hero__photo-credit { position: absolute; left: 34px; bottom: 24px; color: rgba(255,255,255,.6); font-size: .6875rem; letter-spacing: .04em; text-decoration: none; }
+.home-hero__photo-credit:hover, .home-hero__photo-credit:focus-visible { color: white; text-decoration: underline; }
+@media (max-width: 1100px) {
+  .home-hero__photo-credit { left: 18px; right: 18px; bottom: 44px; text-align: center; }
+  .home-hero__credit { right: 18px; left: 18px; text-align: center; }
+}
 
 /* Shared GMet and Atlas navigation */
 .public-header { position: relative; z-index: 20; background: white; }
@@ -1241,12 +1255,13 @@ body.story-video-is-open { overflow: hidden !important; }
   .home-agency img { width: 54px; height: 54px; }
   .home-agency strong { font-size: .8125rem; }
   .home-agency small { font-size: .6875rem; }
-  .home-hero { background-position: 56% center; }
+  .home-hero__image { object-position: 56% center; }
   .home-hero__content { padding-top: 125px; }
   .home-hero h1 { font-size: clamp(2.8rem, 13.5vw, 3.8rem); }
   .hero-actions { align-items: stretch; flex-direction: column; }
   .hero-actions .button { width: 100%; }
   .home-hero__credit { right: 18px; bottom: 15px; left: 18px; text-align: center; }
+  .home-hero__photo-credit { left: 18px; right: 18px; bottom: 36px; text-align: center; font-size: .625rem; }
   .agency-nav { min-height: 75px; }
   .agency-brand img { width: 51px; height: 51px; }
   .agency-brand strong { max-width: 155px; font-size: .8125rem; }

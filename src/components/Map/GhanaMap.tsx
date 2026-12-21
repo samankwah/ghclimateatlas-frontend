@@ -25,7 +25,7 @@ import WaterBodiesLayer from "./WaterBodiesLayer";
 import MapZoomControls from "./MapZoomControls";
 import CoastlineLayer from "./CoastlineLayer";
 import GraticuleLayer from "./GraticuleLayer";
-import VectorBaseMap from "./VectorBaseMap";
+import BaseMap from "./BaseMap";
 import type { DataPoint } from "../../utils/idwInterpolation";
 import "leaflet/dist/leaflet.css";
 
@@ -41,7 +41,6 @@ interface GhanaMapProps {
   selectedDistrictId: string | null;
   onDistrictClick: (districtId: string) => void;
 
-  dataVersion?: string;
   showGrid?: boolean;
   showWater?: boolean;
   showStories?: boolean;
@@ -125,7 +124,6 @@ const GhanaMap: React.FC<GhanaMapProps> = ({
   selectedDistrictId,
   onDistrictClick,
 
-  dataVersion,
   showGrid = false,
   showWater = true,
   showStories = false,
@@ -273,8 +271,14 @@ const GhanaMap: React.FC<GhanaMapProps> = ({
         ${coastalContext ? `${coastalContext}<br/>` : ""}
         ${formattedValue}
       `;
-      (layer as L.Layer).unbindTooltip();
-      (layer as L.Layer).bindTooltip(tooltipContent, { sticky: true });
+      // Update the existing tooltip in place: unbinding and rebinding ~260 of
+      // them on every value change detached and re-registered all their listeners.
+      const typed = layer as L.Layer;
+      if (typed.getTooltip()) {
+        typed.setTooltipContent(tooltipContent);
+      } else {
+        typed.bindTooltip(tooltipContent, { sticky: true });
+      }
     });
   }, [valueMap, activeVariableId, showChange, unit]);
 
@@ -319,6 +323,9 @@ const GhanaMap: React.FC<GhanaMapProps> = ({
       center={GHANA_CENTER}
       zoom={GHANA_ZOOM}
       className="ghana-map"
+      // One canvas instead of an SVG element per district, region, lake and
+      // coastline segment: much cheaper to restyle, pan and zoom.
+      preferCanvas
       zoomControl={false}
       scrollWheelZoom={true}
       maxBoundsViscosity={0.5}
@@ -327,8 +334,8 @@ const GhanaMap: React.FC<GhanaMapProps> = ({
     >
       <FitBounds />
 
-      {/* Light basemap: fast raster tiles, upgraded to OpenFreeMap Positron */}
-      <VectorBaseMap onReady={onBasemapReady} />
+      {/* Light basemap: Esri World Light Gray raster tiles */}
+      <BaseMap onReady={onBasemapReady} />
 
       {/* Fallback display mode: centroid-based interpolation */}
       {displayMode === "interpolated" && dataPoints.length > 0 && (
@@ -367,7 +374,6 @@ const GhanaMap: React.FC<GhanaMapProps> = ({
           selectedDistrictId={selectedDistrictId}
           showChange={showChange}
           unit={unit}
-          dataVersion={dataVersion}
         />
       )}
 

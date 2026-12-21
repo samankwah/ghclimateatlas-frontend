@@ -6,36 +6,19 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!--
-      MapLibre resolves the basemap through a strict dependency chain:
-      style -> TileJSON -> sprite -> tiles. Each hop costs a full round trip
-      (~500ms from Ghana, where Cloudflare serves from Amsterdam), and none of
-      them can start until the JS bundle has parsed. Preloading warms the first
-      three during HTML parse instead, in parallel with the bundle download.
-      Glyphs are deliberately not preloaded: which ranges are needed depends on
-      the labels in view.
-
-      Only the Map Viewer uses the basemap, so the hints are added for /map alone;
-      on the public pages they would compete with the hero image for bandwidth.
-      Sprite bitmaps use as="fetch", not "image": MapLibre pulls them through
-      fetch() + createImageBitmap, so an as="image" hint would miss and double-fetch.
+      Open the connection to the Esri tile server during HTML parse, so the first
+      basemap tiles do not also pay for DNS + TLS once the map has mounted.
+      Only the Map Viewer uses the basemap, so the hint is added for /map alone;
+      on the public pages it would compete with the hero image for bandwidth.
+      Tiles load as plain <img> requests, so no crossorigin attribute.
     -->
     <script>
       (function () {
         if (!/^\/map\/?$/.test(window.location.pathname)) return;
-        var head = document.head;
-        var hint = function (rel, href) {
-          var link = document.createElement("link");
-          link.rel = rel;
-          link.href = href;
-          link.crossOrigin = "anonymous";
-          if (rel === "preload") link.as = "fetch";
-          head.appendChild(link);
-        };
-        hint("preconnect", "https://tiles.openfreemap.org");
-        hint("preload", "https://tiles.openfreemap.org/styles/positron");
-        hint("preload", "https://tiles.openfreemap.org/planet");
-        hint("preload", "https://tiles.openfreemap.org/sprites/ofm_f384/ofm.json");
-        hint("preload", "https://tiles.openfreemap.org/sprites/ofm_f384/ofm.png");
+        var link = document.createElement("link");
+        link.rel = "preconnect";
+        link.href = "https://server.arcgisonline.com";
+        document.head.appendChild(link);
       })();
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
