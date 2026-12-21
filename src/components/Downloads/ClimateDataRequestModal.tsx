@@ -68,6 +68,7 @@ const ClimateDataRequestModal: React.FC<ClimateDataRequestModalProps> = ({
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const previouslyFocusedRef = useRef<HTMLElement | null>(null);
   const submissionInFlightRef = useRef(false);
+  const honeypotRef = useRef<HTMLInputElement>(null);
   const isSubmittingRef = useRef(false);
   const onCloseRef = useRef(onClose);
   const [formData, setFormData] = useState<ClimateDataRequestPayload>(
@@ -348,7 +349,7 @@ const ClimateDataRequestModal: React.FC<ClimateDataRequestModalProps> = ({
     setIsSubmitting(true);
 
     try {
-      const response = await submitDataRequest(normalizedPayload);
+      const response = await submitDataRequest(normalizedPayload, honeypotRef.current?.value ?? "");
       setResult(response);
       setToast({
         type: "success",
@@ -536,6 +537,18 @@ const ClimateDataRequestModal: React.FC<ClimateDataRequestModalProps> = ({
             </div>
 
             <form className="data-request-form" onSubmit={handleSubmit} noValidate>
+              <div className="data-request-honeypot" aria-hidden="true">
+                <label htmlFor="data-request-website">Website</label>
+                <input
+                  ref={honeypotRef}
+                  id="data-request-website"
+                  name="website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  defaultValue=""
+                />
+              </div>
               <div className="modal-header">
                 <h2 id="data-request-title">Request download access</h2>
               </div>

@@ -423,3 +423,12 @@ body.public-route .data-request-return:focus-visible { outline: 3px solid #fff; 
   body.public-route .data-request-toast-copy span { white-space: normal; }
   body.public-route .data-request-id-card { align-items: flex-start; flex-direction: column; gap: 5px; }
 }
+
+/* Honeypot for bots: kept off-screen rather than display:none, which some bots skip. */
+.data-request-honeypot {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
