@@ -5868,6 +5868,18 @@ body {
   transition: background 0.15s ease, transform 0.15s ease;
 }
 
+.story-popup-video-external {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
 .story-popup-video-start:hover .story-popup-video-play,
 .story-popup-video-start:focus-visible .story-popup-video-play {
   background: #e94560;

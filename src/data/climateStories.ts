@@ -77,10 +77,10 @@ export const CLIMATE_STORIES: ClimateStory[] = [
     lng: -0.187,
     title: "Climate Change Advocacy with Kids",
     category: "Youth Climate Action",
-    videoUrl: "https://www.dailymotion.com/video/x8zk95s",
+    videoUrl: "https://www.youtube.com/watch?v=rO-7OrG_FcQ",
     description:
-      "Chelsea Boakye speaks with Ghanaian climate activist Nakeeyat about her experiences and why young people must have a voice in climate action.",
-    body: "Chelsea Boakye's interview with young Ghanaian climate activist Nakeeyat explores what it means for children to take part in the climate conversation. Reflecting on Nakeeyat's advocacy and participation at COP27, they discuss how young voices can press leaders to act, inspire their peers, and turn climate awareness into practical change. The story highlights the confidence and persistence of Ghana's young advocates, and the importance of giving children meaningful space in decisions that will shape their future.",
+      "Young Ghanaian poet and climate activist Nakeeyat uses her words to inspire children to plant trees and press leaders to act on climate change.",
+    body: "Nakeeyat Dramani Sam first won fame in Ghana for her poetry in a national talent competition. She now turns that talent to the climate, encouraging other children to plant trees and care for nature. At COP27 in Egypt she urged delegates to \"have a heart\" and cut emissions, and received a standing ovation. Her story shows the confidence of Ghana's young advocates, and why children deserve a meaningful voice in decisions that will shape their future.",
   },
   {
     id: "cape-coast-heritage",
@@ -89,7 +89,7 @@ export const CLIMATE_STORIES: ClimateStory[] = [
     lng: -1.2795,
     title: "Heritage Under Threat",
     category: "Coastal Erosion",
-    videoUrl: "https://www.dailymotion.com/video/x8btznv",
+    videoUrl: "https://www.youtube.com/watch?v=01733bT2Q5c",
     description:
       "Cape Coast's UNESCO World Heritage castle and surrounding coastal communities face mounting threats from sea level rise and intensifying storm surges.",
     body: "Cape Coast Castle, a symbol of Ghana's history and a major tourism anchor, sits directly on the eroding shoreline. Storm surges increasingly breach the seawall, flooding lower chambers and accelerating structural deterioration. Fishing communities along the coast report loss of landing beaches, making it harder to launch canoes. The tourism economy that sustains thousands of livelihoods is at risk as coastal infrastructure degrades.",
@@ -101,7 +101,7 @@ export const CLIMATE_STORIES: ClimateStory[] = [
     lng: -1.6244,
     title: "Kumasi's Flood Challenge",
     category: "Flooding",
-    videoUrl: "https://www.dailymotion.com/video/x9shkx8",
+    videoUrl: "https://www.youtube.com/watch?v=FQ9reVu97MA",
     description:
       "Ghana's second city faces recurring urban floods as rainfall intensifies and drainage systems are overwhelmed. Low-lying neighborhoods bear the brunt every rainy season.",
     body: "Kumasi's growth has paved over natural drainage channels and wetlands that once absorbed excess rainfall. The Subin and Aboabo rivers regularly overflow, flooding markets, homes, and roads in areas like Atonsu and Aboabo. Climate models project more intense rainfall events even as total annual rainfall decreases — meaning bigger floods from shorter, more violent storms. Informal waste disposal clogs drains, compounding the infrastructure deficit.",
@@ -113,7 +113,7 @@ export const CLIMATE_STORIES: ClimateStory[] = [
     lng: -2.5099,
     title: "Upper West Water Crisis",
     category: "Water Scarcity",
-    videoUrl: "https://www.dailymotion.com/video/x8vm3cu",
+    videoUrl: "https://www.youtube.com/watch?v=U1MM4V3_faY",
     description:
       "Wa and the Upper West Region face a deepening water crisis as groundwater levels drop and seasonal rivers dry up earlier each year.",
     body: "The Upper West Region is one of Ghana's most water-stressed areas. Boreholes that were drilled decades ago are yielding less water as aquifer recharge slows. Communities dependent on the Black Volta and its tributaries find flows diminishing during the long dry season. Women spend increasing hours collecting water, impacting education for girls who assist their mothers. NGOs and government agencies are piloting rainwater harvesting and small-scale irrigation, but demand continues to outpace supply.",
@@ -125,7 +125,7 @@ export const CLIMATE_STORIES: ClimateStory[] = [
     lng: -0.8514,
     title: "Climate & Food Security",
     category: "Food Security",
-    videoUrl: "https://www.dailymotion.com/video/xa14qja",
+    videoUrl: "https://www.youtube.com/watch?v=aZV2n-H8Eno",
     description:
       "The Upper East faces a food security crisis as erratic rainfall and rising temperatures reduce crop yields and threaten traditional farming systems.",
     body: "Around Bolgatanga, subsistence farmers growing millet, sorghum, and groundnuts face a double threat: shorter rainy seasons and more extreme heat during critical growth stages. Soil degradation from decades of intensive farming compounds climate impacts. Post-harvest losses increase as traditional storage methods fail in higher temperatures. The lean season — the hungry months before harvest — is stretching longer, pushing vulnerable households toward food insecurity and seasonal migration southward.",
@@ -137,7 +137,7 @@ export const CLIMATE_STORIES: ClimateStory[] = [
     lng: -1.7554,
     title: "Coastal Infrastructure at Risk",
     category: "Sea Level Rise",
-    videoUrl: "https://www.dailymotion.com/video/x84j4ig",
+    videoUrl: "https://www.youtube.com/watch?v=w7Y_-DUGfuI",
     description:
       "Takoradi's port and coastal infrastructure face growing risks from sea level rise, threatening one of Ghana's most important economic hubs.",
     body: "The Takoradi Port handles a significant share of Ghana's exports including oil, cocoa, and manganese. Rising sea levels and more intense storm surges threaten port operations, access roads, and surrounding communities. The nearby oil and gas infrastructure at the Jubilee Fields adds another dimension of vulnerability. Coastal communities between Takoradi and Axim report accelerating shoreline retreat, with fishing villages losing ground to the advancing ocean year after year.",
@@ -149,7 +149,7 @@ export const CLIMATE_STORIES: ClimateStory[] = [
     lng: -0.0166,
     title: "Industrial Zone Heat Stress",
     category: "Industrial Heat",
-    videoUrl: "https://www.dailymotion.com/video/x8x3gj4",
+    videoUrl: "https://www.youtube.com/watch?v=Jras9ABSuCA",
     description:
       "Tema's industrial workers face dangerous heat exposure as temperatures climb. Factory floors and outdoor work sites are becoming health hazards during peak heat months.",
     body: "Tema's heavy industrial zone — home to aluminum smelting, steel works, and food processing — concentrates heat from machinery alongside rising ambient temperatures. Workers in poorly ventilated factories report heat exhaustion and reduced productivity. The concrete-heavy landscape of Tema New Town and Community One creates its own heat island effect. With Ghana's industrial output expected to grow, adapting workplaces and urban planning to extreme heat is becoming an economic imperative, not just a health concern.",
@@ -161,7 +161,7 @@ export const CLIMATE_STORIES: ClimateStory[] = [
     lng: -0.6333,
     title: "Fishing Communities & Ocean Changes",
     category: "Fisheries",
-    videoUrl: "https://www.dailymotion.com/video/x8llxqi",
+    videoUrl: "https://www.youtube.com/watch?v=OYqPcevmg8U",
     description:
       "Winneba's fishing communities are seeing declining catches as ocean temperatures shift fish migration patterns and upwelling weakens along Ghana's coast.",
     body: "For generations, Winneba's economy has revolved around the sea — particularly the annual Aboakyer deer hunt festival and artisanal fishing. But fishermen report having to travel further offshore for diminishing catches. Warming ocean temperatures are disrupting the seasonal upwelling that brings nutrient-rich waters to the surface, affecting the entire marine food chain. Sardinella, the staple catch, has declined dramatically. Young people are leaving fishing for other work, threatening cultural traditions alongside livelihoods.",

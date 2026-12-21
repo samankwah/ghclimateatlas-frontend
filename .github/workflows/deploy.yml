@@ -33,6 +33,10 @@ jobs:
 
       - name: Build
         run: npm run build
+        env:
+          # Dailymotion only plays embeds that name a Player ID (Studio > Players).
+          # Set it as a repository variable; without it, videos open on dailymotion.com.
+          VITE_DAILYMOTION_PLAYER_ID: ${{ vars.DAILYMOTION_PLAYER_ID }}
 
       - name: Bundle size budget
         run: npm run size
