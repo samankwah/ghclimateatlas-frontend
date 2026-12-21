@@ -60,6 +60,7 @@ export const getEmbeddedVideoUrl = (
   videoUrl?: string,
   autoplay = false,
   dailymotionPlayerId: string = DAILYMOTION_PLAYER_ID,
+  muted = false,
 ) => {
   if (!videoUrl) return undefined;
 
@@ -69,12 +70,14 @@ export const getEmbeddedVideoUrl = (
   const videoId = hostedVideoId(videoUrl);
   if (videoId) {
     if (!/^[a-z0-9]+$/i.test(dailymotionPlayerId)) return undefined;
+    if (muted) params.set("mute", "true");
     params.set("video", videoId);
     return `https://geo.dailymotion.com/player/${dailymotionPlayerId}.html?${params}`;
   }
 
   const youtubeId = youtubeVideoId(videoUrl);
   if (youtubeId) {
+    if (muted) params.set("mute", "1");
     params.set("rel", "0");
     params.set("modestbranding", "1");
     return `https://www.youtube-nocookie.com/embed/${youtubeId}?${params}`;
@@ -82,3 +85,8 @@ export const getEmbeddedVideoUrl = (
 
   return undefined;
 };
+
+/** Whether the viewer asked the system to reduce motion (no autoplay then). */
+export const prefersReducedMotion = () =>
+  typeof window !== "undefined" &&
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
