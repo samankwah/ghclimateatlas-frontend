@@ -1,5 +1,11 @@
 import { useState } from "react";
-import { getEmbeddedVideoUrl, getHostedVideoSiteName, getHostedVideoThumbnail } from "../../utils/storyMedia";
+import { DAILYMOTION_PLAYER_ID } from "../../config/features";
+import {
+  getEmbeddedVideoUrl,
+  getHostedVideoSiteName,
+  getHostedVideoThumbnail,
+  prefersReducedMotion,
+} from "../../utils/storyMedia";
 
 interface HostedStoryVideoProps {
   title: string;
@@ -13,14 +19,18 @@ const PlayBadge = () => (
 );
 
 /**
- * A story video hosted on YouTube or Dailymotion. It shows the thumbnail and
- * loads the player on click; when the video cannot be embedded (Dailymotion
+ * A story video hosted on YouTube or Dailymotion. It starts playing muted as
+ * the popup opens (browsers only autoplay without sound), like the local MP4
+ * stories; with reduced motion requested, it shows the thumbnail and plays on
+ * click, with sound. When the video cannot be embedded (Dailymotion
  * without a Player ID answers 403 "Forbidden"), the thumbnail links to the
  * video's own page instead.
  */
 const HostedStoryVideo = ({ title, videoUrl }: HostedStoryVideoProps) => {
-  const [playing, setPlaying] = useState(false);
-  const embedUrl = getEmbeddedVideoUrl(videoUrl, true);
+  // Read once per popup: the component is keyed by story.
+  const [autoStart] = useState(() => !prefersReducedMotion());
+  const [clicked, setClicked] = useState(false);
+  const embedUrl = getEmbeddedVideoUrl(videoUrl, true, DAILYMOTION_PLAYER_ID, autoStart && !clicked);
   const thumbnailUrl = getHostedVideoThumbnail(videoUrl);
   const siteName = getHostedVideoSiteName(videoUrl);
   const thumbnail = thumbnailUrl && (
@@ -47,7 +57,7 @@ const HostedStoryVideo = ({ title, videoUrl }: HostedStoryVideoProps) => {
 
   return (
     <div className="story-popup-video">
-      {playing ? (
+      {autoStart || clicked ? (
         <iframe
           src={embedUrl}
           title={title}
@@ -60,7 +70,7 @@ const HostedStoryVideo = ({ title, videoUrl }: HostedStoryVideoProps) => {
           type="button"
           className="story-popup-video-start"
           aria-label={`Play video: ${title}`}
-          onClick={() => setPlaying(true)}
+          onClick={() => setClicked(true)}
         >
           {thumbnail}
           <PlayBadge />

@@ -5,6 +5,7 @@ import L from "leaflet";
 import { CLIMATE_STORIES } from "../../data/climateStories";
 import type { ClimateStory } from "../../types/story";
 import HostedStoryVideo from "./HostedStoryVideo";
+import { prefersReducedMotion } from "../../utils/storyMedia";
 
 interface ClimateStoryMarkersProps {
   visible: boolean;
@@ -39,9 +40,6 @@ function getPlayIcon(category: string) {
   return icon;
 }
 
-const prefersReducedMotion = () =>
-  typeof window !== "undefined" &&
-  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
 
 function createPlayIcon(category: string) {
   const iconColor = CATEGORY_COLORS[category] || "#444";
