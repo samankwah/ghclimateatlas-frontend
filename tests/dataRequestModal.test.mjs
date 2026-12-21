@@ -225,8 +225,8 @@ test("guards one POST at a time, keeps retry available, and fully resets after s
   const source = await readSource("../src/components/Downloads/ClimateDataRequestModal.tsx");
 
   assert.match(source, /if \(submissionInFlightRef\.current\) \{\s*return;/);
-  assert.match(source, /submissionInFlightRef\.current = true;[\s\S]*submitDataRequest\(normalizedPayload\)/);
-  assert.equal(source.match(/submitDataRequest\(normalizedPayload\)/g)?.length, 1);
+  assert.match(source, /submissionInFlightRef\.current = true;[\s\S]*submitDataRequest\(normalizedPayload, honeypotRef\.current\?\.value \?\? ""\)/);
+  assert.equal(source.match(/submitDataRequest\(normalizedPayload[,)]/g)?.length, 1);
   assert.match(source, /finally \{\s*submissionInFlightRef\.current = false;/);
   assert.match(source, /catch \(error\)[\s\S]*setErrorMessage[\s\S]*setIsSubmitting\(false\)/);
   assert.match(source, /<strong>\{result\.request_id\}<\/strong>/);
@@ -253,4 +253,17 @@ test("contains keyboard focus, restores the Data button, locks scrolling, and su
   assert.match(css, /@media \(max-width: 980px\), \(max-height: 680px\)/);
   assert.match(css, /@media \(max-width: 640px\)[\s\S]*\.data-request-grid\.two-columns \{\s*grid-template-columns: 1fr;/);
   assert.match(css, /\.data-request-form \{[\s\S]*overflow-y: auto;/);
+});
+
+test("hides a honeypot field from people and sends it only when filled", async () => {
+  const [source, css, api] = await Promise.all([
+    readSource("../src/components/Downloads/ClimateDataRequestModal.tsx"),
+    readSource("../src/components/Downloads/ClimateDataRequestModal.css"),
+    readSource("../src/api/requests.ts"),
+  ]);
+
+  assert.match(source, /<div className="data-request-honeypot" aria-hidden="true">/);
+  assert.match(source, /name="website"[\s\S]*tabIndex=\{-1\}[\s\S]*autoComplete="off"/);
+  assert.match(css, /\.data-request-honeypot \{[\s\S]*left: -10000px;/);
+  assert.match(api, /honeypot \? \{ \.\.\.payload, website: honeypot \} : payload/);
 });

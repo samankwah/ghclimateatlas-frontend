@@ -29,7 +29,11 @@ const requestsApi = axios.create({
 
 export const submitDataRequest = async (
   payload: ClimateDataRequestPayload,
+  honeypot = "",
 ): Promise<ClimateDataRequestResponse> => {
-  const response = await requestsApi.post<ClimateDataRequestResponse>("/requests", payload);
+  // `website` is a honeypot: the form hides it from people, so only bots fill it in
+  // and the backend quietly drops those submissions.
+  const body = honeypot ? { ...payload, website: honeypot } : payload;
+  const response = await requestsApi.post<ClimateDataRequestResponse>("/requests", body);
   return response.data;
 };
