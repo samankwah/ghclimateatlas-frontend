@@ -29,3 +29,10 @@ test("video players show the poster while the video loads", async () => {
   assert.match(await read("src/components/PublicSite/StoryVideoModal.tsx"), /poster=\{story\.poster\?\.large\}/);
   assert.match(await read("src/components/Map/ClimateStoryMarkers.tsx"), /poster=\{activeStory\.poster\?\.large\}/);
 });
+
+test("every hosted story video is unique to its story", async () => {
+  const source = await read("src/data/climateStories.ts");
+  const urls = [...source.matchAll(/videoUrl:\s*"([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(urls.length > 0);
+  assert.equal(new Set(urls).size, urls.length, `duplicate video URLs: ${urls}`);
+});

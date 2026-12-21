@@ -89,7 +89,7 @@ export const CLIMATE_STORIES: ClimateStory[] = [
     lng: -1.2795,
     title: "Heritage Under Threat",
     category: "Coastal Erosion",
-    videoUrl: "https://www.dailymotion.com/video/x9fqaxo",
+    videoUrl: "https://www.dailymotion.com/video/x8btznv",
     description:
       "Cape Coast's UNESCO World Heritage castle and surrounding coastal communities face mounting threats from sea level rise and intensifying storm surges.",
     body: "Cape Coast Castle, a symbol of Ghana's history and a major tourism anchor, sits directly on the eroding shoreline. Storm surges increasingly breach the seawall, flooding lower chambers and accelerating structural deterioration. Fishing communities along the coast report loss of landing beaches, making it harder to launch canoes. The tourism economy that sustains thousands of livelihoods is at risk as coastal infrastructure degrades.",
@@ -137,7 +137,7 @@ export const CLIMATE_STORIES: ClimateStory[] = [
     lng: -1.7554,
     title: "Coastal Infrastructure at Risk",
     category: "Sea Level Rise",
-    videoUrl: "https://www.dailymotion.com/video/x9fqaxo",
+    videoUrl: "https://www.dailymotion.com/video/x84j4ig",
     description:
       "Takoradi's port and coastal infrastructure face growing risks from sea level rise, threatening one of Ghana's most important economic hubs.",
     body: "The Takoradi Port handles a significant share of Ghana's exports including oil, cocoa, and manganese. Rising sea levels and more intense storm surges threaten port operations, access roads, and surrounding communities. The nearby oil and gas infrastructure at the Jubilee Fields adds another dimension of vulnerability. Coastal communities between Takoradi and Axim report accelerating shoreline retreat, with fishing villages losing ground to the advancing ocean year after year.",
