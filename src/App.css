@@ -5835,6 +5835,45 @@ body {
   display: block;
 }
 
+.story-popup-video-start {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  background: #1f2937;
+  cursor: pointer;
+}
+
+.story-popup-video-start img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.story-popup-video-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+  transform: translate(-50%, -50%);
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.story-popup-video-start:hover .story-popup-video-play,
+.story-popup-video-start:focus-visible .story-popup-video-play {
+  background: #e94560;
+  transform: translate(-50%, -50%) scale(1.06);
+}
+
 .story-popup-caption-hint {
   margin: 12px 20px 14px;
   font-size: 0.73rem;
