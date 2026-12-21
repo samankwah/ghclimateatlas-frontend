@@ -1,5 +1,7 @@
 import { lazy, Suspense, useMemo, useRef, useState } from "react";
-import heroImage from "../../assets/gate-hero-boti-ghana.webp";
+import heroImage768 from "../../assets/gate-hero-boti-ghana-768.webp";
+import heroImage1280 from "../../assets/gate-hero-boti-ghana-1280.webp";
+import heroImage1600 from "../../assets/gate-hero-boti-ghana-1600.webp";
 import logo from "../../assets/smart-logo-gmet.webp";
 import { CLIMATE_STORIES } from "../../data/climateStories";
 import { INDICATOR_SUMMARY, INDICATOR_SUMMARY_PERIODS } from "../../data/indicatorSummary";
@@ -24,7 +26,18 @@ const climatologyChartFallback = (
 
 export const HomePage = () => (
   <main id="main-content" className="home-page">
-    <section className="home-hero" style={{ backgroundImage: `url(${heroImage})` }}>
+    <section className="home-hero">
+      {/* An <img> rather than a CSS background so the browser finds it early,
+          fetches it first, and picks the size that fits the screen. */}
+      <img
+        className="home-hero__image"
+        src={heroImage1280}
+        srcSet={`${heroImage768} 768w, ${heroImage1280} 1280w, ${heroImage1600} 1600w`}
+        sizes="100vw"
+        alt=""
+        fetchPriority="high"
+        decoding="async"
+      />
       <div className="home-hero__veil" />
       <a
         className="home-agency"
