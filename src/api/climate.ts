@@ -9,7 +9,7 @@ import type {
   ClimateTimeSeriesResponse,
   District,
   RegionInfo,
-  DistrictClimate,
+  DistrictSummary,
   Period,
   Scenario,
 } from "../types/climate";
@@ -99,15 +99,13 @@ export const fetchRegions = async (): Promise<RegionInfo[]> => {
   return response.data;
 };
 
-export const fetchDistrictClimate = async (
+export const fetchDistrictSummary = async (
   districtId: string,
   variable: string,
-  period: Period,
   scenario: Scenario,
-  percentile: "p10" | "p50" | "p90" = "p50",
-): Promise<DistrictClimate> => {
-  const response = await api.get<DistrictClimate>(`/districts/${districtId}/climate`, {
-    params: { variable, period, scenario, percentile },
+): Promise<DistrictSummary> => {
+  const response = await api.get<DistrictSummary>(`/districts/${districtId}/summary`, {
+    params: { variable, scenario },
   });
   return response.data;
 };

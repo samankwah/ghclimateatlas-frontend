@@ -116,6 +116,27 @@ export interface DistrictClimate {
   grid_resolution_km?: number | null;
 }
 
+export interface DistrictPeriodSummary {
+  period: string;
+  p10: number | null;
+  p50: number | null;
+  p90: number | null;
+  grid_point_count: number | null;
+}
+
+/** One district's ensemble spread in every period, from /districts/{id}/summary. */
+export interface DistrictSummary {
+  district_id: string;
+  district_name: string;
+  region: string;
+  variable: string;
+  variable_name: string;
+  scenario: string;
+  unit: string;
+  grid_resolution_km: number;
+  periods: DistrictPeriodSummary[];
+}
+
 export type Period = "baseline" | "2030" | "2050" | "2080";
 export type Scenario = "rcp26" | "rcp45" | "rcp85" | "ssp126" | "ssp245" | "ssp585";
 
