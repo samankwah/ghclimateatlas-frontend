@@ -6,7 +6,7 @@ const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 
 test("every bundled story video has small and large WebP posters", async () => {
   const stories = await read("src/data/climateStories.ts");
-  const videos = [...stories.matchAll(/videoSrc: (\w+)Video,\n\s+poster: \{ small: (\w+), large: (\w+) \}/g)];
+  const videos = [...stories.matchAll(/videoSrc: (\w+)Video,\r?\n\s+poster: \{ small: (\w+), large: (\w+) \}/g)];
   assert.equal(videos.length, (stories.match(/videoSrc:/g) ?? []).length, "a videoSrc story is missing its poster");
   assert.equal(videos.length, 4);
 
