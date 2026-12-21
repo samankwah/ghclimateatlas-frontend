@@ -4,6 +4,7 @@ import { Marker } from "react-leaflet";
 import L from "leaflet";
 import { CLIMATE_STORIES } from "../../data/climateStories";
 import type { ClimateStory } from "../../types/story";
+import { getEmbeddedVideoUrl, getHostedVideoThumbnail } from "../../utils/storyMedia";
 
 interface ClimateStoryMarkersProps {
   visible: boolean;
@@ -24,51 +25,6 @@ const CATEGORY_COLORS: Record<string, string> = {
   Irrigation: "#a16207",
   "Seasonal Migration": "#8b5cf6",
 };
-
-function getEmbeddedVideoUrl(videoUrl: string) {
-  try {
-    const url = new URL(videoUrl);
-    const host = url.hostname.replace(/^www\./, "");
-
-    if (host === "youtu.be") {
-      const videoId = url.pathname.slice(1);
-      return `https://www.youtube-nocookie.com/embed/${videoId}?rel=0&modestbranding=1`;
-    }
-
-    if (host === "youtube.com" || host === "m.youtube.com") {
-      if (url.pathname === "/watch") {
-        const videoId = url.searchParams.get("v");
-        if (videoId) {
-          return `https://www.youtube-nocookie.com/embed/${videoId}?rel=0&modestbranding=1`;
-        }
-      }
-      if (url.pathname.startsWith("/embed/")) {
-        const videoId = url.pathname.split("/embed/")[1];
-        if (videoId) {
-          return `https://www.youtube-nocookie.com/embed/${videoId}?rel=0&modestbranding=1`;
-        }
-      }
-    }
-
-    if (host === "dailymotion.com") {
-      const videoMatch = url.pathname.match(/\/video\/([^/?]+)/);
-      if (videoMatch?.[1]) {
-        return `https://www.dailymotion.com/embed/video/${videoMatch[1]}`;
-      }
-    }
-
-    if (host === "dai.ly") {
-      const videoId = url.pathname.slice(1);
-      if (videoId) {
-        return `https://www.dailymotion.com/embed/video/${videoId}`;
-      }
-    }
-  } catch {
-    return videoUrl;
-  }
-
-  return videoUrl;
-}
 
 // One icon per category, reused: a new icon object on every render made
 // react-leaflet call setIcon and rebuild each marker's DOM.
@@ -106,6 +62,9 @@ const ClimateStoryMarkers: React.FC<ClimateStoryMarkersProps> = ({
   visible,
 }) => {
   const [activeStory, setActiveStory] = useState<ClimateStory | null>(null);
+  // Hosted players load on click: an idle Dailymotion embed shows a still
+  // card with no play button, and the iframe is heavy to load up front.
+  const [playingStoryId, setPlayingStoryId] = useState<string | null>(null);
   const fullStoryUrl = activeStory?.externalUrl || activeStory?.videoUrl;
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -185,13 +144,34 @@ const ClimateStoryMarkers: React.FC<ClimateStoryMarkersProps> = ({
               )}
               {!activeStory.videoSrc && activeStory.videoUrl && (
                 <div className="story-popup-video">
-                  <iframe
-                    src={getEmbeddedVideoUrl(activeStory.videoUrl)}
-                    title={activeStory.title}
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                    referrerPolicy="strict-origin-when-cross-origin"
-                  />
+                  {playingStoryId === activeStory.id ? (
+                    <iframe
+                      src={getEmbeddedVideoUrl(activeStory.videoUrl, true)}
+                      title={activeStory.title}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture"
+                      allowFullScreen
+                      referrerPolicy="strict-origin-when-cross-origin"
+                    />
+                  ) : (
+                    <button
+                      type="button"
+                      className="story-popup-video-start"
+                      aria-label={`Play video: ${activeStory.title}`}
+                      onClick={() => setPlayingStoryId(activeStory.id)}
+                    >
+                      {getHostedVideoThumbnail(activeStory.videoUrl) && (
+                        <img
+                          src={getHostedVideoThumbnail(activeStory.videoUrl)}
+                          alt=""
+                          loading="lazy"
+                          referrerPolicy="no-referrer"
+                        />
+                      )}
+                      <span className="story-popup-video-play" aria-hidden="true">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+                      </span>
+                    </button>
+                  )}
                 </div>
               )}
               {fullStoryUrl && (
