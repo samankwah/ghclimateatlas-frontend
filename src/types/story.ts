@@ -6,6 +6,8 @@ export interface ClimateStory {
   title: string;
   category: string;
   videoSrc?: string;
+  /** Still frames of videoSrc: shown on cards and while the video loads. */
+  poster?: { small: string; large: string };
   videoUrl?: string;
   description: string;
   body: string;

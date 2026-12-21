@@ -76,6 +76,7 @@ const StoryVideoModal = ({
               autoPlay
               controls
               playsInline
+              poster={story.poster?.large}
               preload="metadata"
               src={story.videoSrc}
             >

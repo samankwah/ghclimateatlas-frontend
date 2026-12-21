@@ -340,7 +340,15 @@ export const CaseStudyDetailPage = ({ story }: CaseStudyDetailPageProps) => {
                   setIsVideoOpen(true);
                 }}
               >
-                {story.videoSrc ? (
+                {story.poster ? (
+                  <img
+                    alt=""
+                    decoding="async"
+                    src={story.poster.large}
+                    srcSet={`${story.poster.small} 640w, ${story.poster.large} 1280w`}
+                    sizes="(max-width: 900px) 100vw, 50vw"
+                  />
+                ) : story.videoSrc ? (
                   <video
                     aria-hidden="true"
                     muted

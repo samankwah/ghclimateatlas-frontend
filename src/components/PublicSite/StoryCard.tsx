@@ -12,7 +12,8 @@ interface StoryCardProps {
 }
 
 const StoryCard = ({ story, onWatch }: StoryCardProps) => {
-  const thumbnailUrl = getHostedVideoThumbnail(story.videoUrl);
+  const posterUrl = story.poster?.small;
+  const thumbnailUrl = posterUrl ?? getHostedVideoThumbnail(story.videoUrl);
   const [mediaLoaded, setMediaLoaded] = useState(!story.videoSrc && !thumbnailUrl);
   const finishLoadingMedia = () => setMediaLoaded(true);
 
@@ -26,7 +27,7 @@ const StoryCard = ({ story, onWatch }: StoryCardProps) => {
           onClick={(event) => onWatch(story, event.currentTarget)}
         >
           {!mediaLoaded && <StoryMediaSkeleton />}
-          {story.videoSrc ? (
+          {story.videoSrc && !posterUrl ? (
             <video
               aria-hidden="true"
               className="story-card__thumbnail"
@@ -48,6 +49,8 @@ const StoryCard = ({ story, onWatch }: StoryCardProps) => {
               decoding="async"
               loading="lazy"
               src={thumbnailUrl}
+              srcSet={story.poster ? `${story.poster.small} 640w, ${story.poster.large} 1280w` : undefined}
+              sizes={story.poster ? "(max-width: 700px) 100vw, 420px" : undefined}
               onLoad={finishLoadingMedia}
               onError={(event) => {
                 event.currentTarget.hidden = true;
