@@ -161,7 +161,7 @@ export const CLIMATE_STORIES: ClimateStory[] = [
     lng: -0.6333,
     title: "Fishing Communities & Ocean Changes",
     category: "Fisheries",
-    videoUrl: "https://www.dailymotion.com/video/x9u1ylo",
+    videoUrl: "https://www.dailymotion.com/video/x8llxqi",
     description:
       "Winneba's fishing communities are seeing declining catches as ocean temperatures shift fish migration patterns and upwelling weakens along Ghana's coast.",
     body: "For generations, Winneba's economy has revolved around the sea — particularly the annual Aboakyer deer hunt festival and artisanal fishing. But fishermen report having to travel further offshore for diminishing catches. Warming ocean temperatures are disrupting the seasonal upwelling that brings nutrient-rich waters to the surface, affecting the entire marine food chain. Sardinella, the staple catch, has declined dramatically. Young people are leaving fishing for other work, threatening cultural traditions alongside livelihoods.",
