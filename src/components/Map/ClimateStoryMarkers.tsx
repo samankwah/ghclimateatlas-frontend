@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Marker } from "react-leaflet";
 import L from "leaflet";
@@ -70,6 +70,23 @@ function getEmbeddedVideoUrl(videoUrl: string) {
   return videoUrl;
 }
 
+// One icon per category, reused: a new icon object on every render made
+// react-leaflet call setIcon and rebuild each marker's DOM.
+const playIcons = new Map<string, L.DivIcon>();
+
+function getPlayIcon(category: string) {
+  let icon = playIcons.get(category);
+  if (!icon) {
+    icon = createPlayIcon(category);
+    playIcons.set(category, icon);
+  }
+  return icon;
+}
+
+const prefersReducedMotion = () =>
+  typeof window !== "undefined" &&
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+
 function createPlayIcon(category: string) {
   const iconColor = CATEGORY_COLORS[category] || "#444";
   return L.divIcon({
@@ -90,6 +107,23 @@ const ClimateStoryMarkers: React.FC<ClimateStoryMarkersProps> = ({
 }) => {
   const [activeStory, setActiveStory] = useState<ClimateStory | null>(null);
   const fullStoryUrl = activeStory?.externalUrl || activeStory?.videoUrl;
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  // Dialog behaviour: focus the close button on open, close on Escape, and
+  // return focus to where it was.
+  useEffect(() => {
+    if (!activeStory) return;
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    closeButtonRef.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setActiveStory(null);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      previouslyFocused?.focus?.();
+    };
+  }, [activeStory]);
 
   if (!visible) return null;
 
@@ -100,7 +134,7 @@ const ClimateStoryMarkers: React.FC<ClimateStoryMarkersProps> = ({
           <Marker
             key={story.id}
             position={[story.lat, story.lng]}
-            icon={createPlayIcon(story.category)}
+            icon={getPlayIcon(story.category)}
             zIndexOffset={1000}
             eventHandlers={{ click: () => setActiveStory(story) }}
           />
@@ -109,8 +143,15 @@ const ClimateStoryMarkers: React.FC<ClimateStoryMarkersProps> = ({
 
       {activeStory && createPortal(
         <div className="story-modal-overlay" onClick={() => setActiveStory(null)}>
-          <div className="story-modal-card" onClick={(event) => event.stopPropagation()}>
+          <div
+            className="story-modal-card"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="story-modal-title"
+            onClick={(event) => event.stopPropagation()}
+          >
             <button
+              ref={closeButtonRef}
               type="button"
               className="story-modal-close"
               aria-label="Close story"
@@ -125,14 +166,14 @@ const ClimateStoryMarkers: React.FC<ClimateStoryMarkersProps> = ({
               >
                 {activeStory.city}
               </h2>
-              <h3 className="story-popup-title">{activeStory.title}</h3>
+              <h3 id="story-modal-title" className="story-popup-title">{activeStory.title}</h3>
               <p className="story-popup-description">{activeStory.description}</p>
               {activeStory.videoSrc && (
                 <div className="story-popup-video">
                   <video
                     src={activeStory.videoSrc}
                     controls
-                    autoPlay
+                    autoPlay={!prefersReducedMotion()}
                     loop
                     muted
                     playsInline

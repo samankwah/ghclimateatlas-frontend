@@ -66,9 +66,12 @@ const getDefaultApiBase = () => {
 export const API_BASE =
   normalizeApiBase(import.meta.env.VITE_API_URL) || getDefaultApiBase();
 
+// The backend runs on an always-on VPS and answers in well under a second, so a
+// request still pending after 20 s has failed; with React Query's retries a dead
+// server now surfaces an error in about a minute instead of about three.
 const api = axios.create({
   baseURL: API_BASE,
-  timeout: 60000,
+  timeout: 20000,
 });
 
 if (import.meta.env.DEV) {

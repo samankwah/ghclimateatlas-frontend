@@ -2,8 +2,8 @@
 // Each segment corresponds to a coastal district and is colored/weighted by its sea level value.
 
 import { GeoJSON } from "react-leaflet";
-import { useCallback, useEffect, useState } from "react";
-import type { PathOptions, Layer } from "leaflet";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { GeoJSON as LeafletGeoJSON, PathOptions, Layer } from "leaflet";
 import type { Feature, FeatureCollection } from "geojson";
 import { formatValue, formatChange } from "../../utils/colorScales";
 
@@ -17,7 +17,6 @@ interface CoastlineLayerProps {
   selectedDistrictId: string | null;
   showChange?: boolean;
   unit: string;
-  dataVersion?: string;
 }
 
 // Min/max line weight in pixels — thin for near-term, thick band for end-century
@@ -36,7 +35,6 @@ const CoastlineLayer: React.FC<CoastlineLayerProps> = ({
   selectedDistrictId,
   showChange = false,
   unit,
-  dataVersion,
 }) => {
   // Lazy-load the GeoJSON so its ~322 kB stays out of the main bundle, which
   // otherwise has to parse before the map can render at all.
@@ -96,12 +94,10 @@ const CoastlineLayer: React.FC<CoastlineLayerProps> = ({
     [valueMap, colorFn, minValue, maxValue, selectedDistrictId, getWeight]
   );
 
-  const onEachFeature = useCallback(
-    (feature: Feature, layer: Layer) => {
+  // Tooltip text for one segment, read from the latest values.
+  const tooltipFor = useCallback(
+    (feature: Feature): string => {
       const districtId = feature.properties?.district_id as string;
-      const districtName = feature.properties?.district_name as string;
-      const region = feature.properties?.region as string;
-
       const value = valueMap.get(districtId);
       const formattedValue =
         value !== undefined
@@ -110,26 +106,48 @@ const CoastlineLayer: React.FC<CoastlineLayerProps> = ({
             : formatValue(value, unit)
           : "No data";
 
-      const tooltipContent = `
-        <strong>${districtName}</strong><br/>
-        ${region}<br/>
+      return `
+        <strong>${feature.properties?.district_name as string}</strong><br/>
+        ${feature.properties?.region as string}<br/>
         Direct coastal exposure<br/>
         ${formattedValue}
       `;
-      layer.bindTooltip(tooltipContent, { sticky: true });
-
-      layer.on({
-        click: () => onDistrictClick(districtId),
-      });
     },
-    [valueMap, showChange, unit, onDistrictClick]
+    [valueMap, showChange, unit]
   );
+
+  // onEachFeature only runs when the layer mounts, so it reads the latest
+  // click handler and tooltip builder through refs. That lets the layer stay
+  // mounted across variable/period/scenario changes: react-leaflet restyles it
+  // when `style` changes, and the effect below refreshes the tooltips.
+  const onDistrictClickRef = useRef(onDistrictClick);
+  const tooltipForRef = useRef(tooltipFor);
+  useEffect(() => {
+    onDistrictClickRef.current = onDistrictClick;
+    tooltipForRef.current = tooltipFor;
+  }, [onDistrictClick, tooltipFor]);
+
+  const onEachFeature = useCallback((feature: Feature, layer: Layer) => {
+    const districtId = feature.properties?.district_id as string;
+    layer.bindTooltip(tooltipForRef.current(feature), { sticky: true });
+    layer.on({
+      click: () => onDistrictClickRef.current(districtId),
+    });
+  }, []);
+
+  const geoJsonRef = useRef<LeafletGeoJSON | null>(null);
+  useEffect(() => {
+    geoJsonRef.current?.eachLayer((layer) => {
+      const feature = (layer as Layer & { feature?: Feature }).feature;
+      if (feature) layer.setTooltipContent(tooltipFor(feature));
+    });
+  }, [tooltipFor, data]);
 
   if (!visible || !data) return null;
 
   return (
     <GeoJSON
-      key={dataVersion}
+      ref={geoJsonRef}
       data={data}
       style={style}
       onEachFeature={onEachFeature}

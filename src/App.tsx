@@ -105,14 +105,22 @@ function ClimateAtlas() {
   const [basemapReady, setBasemapReady] = useState(false);
   const handleBasemapReady = useCallback(() => setBasemapReady(true), []);
   const { data: variables } = useClimateVariables();
-  const { data: climateData, isLoading: loadingClimate, isFetching: fetchingClimate } = useClimateData(
-    variable,
-    period,
-    scenario
-  );
+  const {
+    data: climateData,
+    isLoading: loadingClimate,
+    isFetching: fetchingClimate,
+    error: climateError,
+    refetch: refetchClimate,
+  } = useClimateData(variable, period, scenario);
   const { data: comparisonData } = useClimateComparison(variable, period, scenario);
-  // Always fetch 2080 comparison for panel display (regardless of map period)
-  const { data: panelComparisonData } = useClimateComparison(variable, "2080", scenario);
+  // The district panel always compares against 2080, whatever the map period;
+  // only fetch it once a district is open.
+  const { data: panelComparisonData } = useClimateComparison(
+    variable,
+    "2080",
+    scenario,
+    !!selectedDistrictId,
+  );
   const rangeData = useMemo(
     () => buildRangeFromClimateResponse(climateData),
     [climateData]
@@ -348,12 +356,30 @@ function ClimateAtlas() {
             </div>
           )}
 
+          {!districtsError && climateError && !climateData && !loadingClimate && (
+            <div className="error-overlay" role="alert">
+              <div className="error-content">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="8" x2="12" y2="12" />
+                  <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+                <h3>Unable to load climate data</h3>
+                <p>The map is ready, but the values for this selection did not load.</p>
+                <button className="retry-btn" onClick={() => void refetchClimate()}>
+                  Retry
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* Skeleton scoped to map area only — header + controls remain visible.
               Gated on the basemap having actually painted as well as the data
               having arrived; tracking data alone used to clear this while the
               basemap was still blank. */}
           {(!basemapReady || loadingDistricts || (loadingClimate && !climateData)) &&
-            !districtsError && (
+            !districtsError &&
+            !(climateError && !loadingClimate) && (
               <MapSkeleton
                 label={basemapReady ? "Loading climate data…" : "Loading the map…"}
               />
@@ -377,7 +403,6 @@ function ClimateAtlas() {
             onDistrictClick={selectDistrict}
 
             unit={effectiveVariable?.unit || ""}
-            dataVersion={`${variable}-${period}-${scenario}`}
             showGrid={showGrid}
             showWater={showWater}
             showStories={showStories}

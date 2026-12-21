@@ -113,6 +113,7 @@ export const useClimateComparison = (
   variable: string,
   period: Period,
   scenario: Scenario,
+  enabled = true,
 ) => {
   const definition = getDerivedClimateVariable(variable);
   const sourceVariableIds = getSourceVariableIds(variable);
@@ -120,7 +121,7 @@ export const useClimateComparison = (
     queries: sourceVariableIds.map((sourceVariableId) => ({
       queryKey: getClimateQueryKey("climate-comparison", variable, period, scenario, sourceVariableId),
       queryFn: () => fetchClimateComparison(sourceVariableId, period, scenario),
-      enabled: !!variable && period !== "baseline",
+      enabled: enabled && !!variable && period !== "baseline",
       staleTime: 5 * 60 * 1000,
       placeholderData: keepPreviousData,
     })),

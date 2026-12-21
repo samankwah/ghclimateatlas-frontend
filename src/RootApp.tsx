@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import MapSkeleton from "./components/Map/MapSkeleton";
-import PublicSite from "./components/PublicSite/PublicSite";
 import { PUBLIC_SITE_ENABLED } from "./config/features";
 import {
   migrateLegacyMapLocation,
@@ -11,6 +10,9 @@ import {
 } from "./utils/publicRouting";
 
 const MapApp = lazy(() => import("./App"));
+// Lazy so the public pages' JS and their ~80 kB of CSS stay out of the entry
+// bundle: the map, which is all a map-only deployment shows, no longer waits on them.
+const PublicSite = lazy(() => import("./components/PublicSite/PublicSite"));
 
 interface BrowserLocation {
   pathname: string;
@@ -76,7 +78,9 @@ function RootApp() {
         <MapApp />
       </Suspense>
       ) : (
-        <PublicSite key={location.pathname} pathname={location.pathname} search={location.search} />
+        <Suspense fallback={<div className="route-loader" />}>
+          <PublicSite key={location.pathname} pathname={location.pathname} search={location.search} />
+        </Suspense>
       )}
     </QueryClientProvider>
   );
