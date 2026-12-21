@@ -4,7 +4,6 @@ import { useDistrictList } from "../../hooks/useClimateData";
 import { CLIMATE_STORIES } from "../../data/climateStories";
 import type { ClimateStory } from "../../types/story";
 import { DocumentsPageSkeleton, GuidePageSkeleton } from "../Loading/SkeletonLoaders";
-import ClimateDataRequestModal from "../Downloads/ClimateDataRequestModal";
 import { buildDataRequestGeographyOptions } from "../Downloads/dataRequestForm";
 import {
   caseStudyIdFromPathname,
@@ -26,6 +25,7 @@ import "./public-site.css";
 
 const DocumentsPage = lazy(() => import("./DocumentsPage"));
 const GuidePage = lazy(() => import("./GuidePage"));
+const ClimateDataRequestModal = lazy(() => import("../Downloads/ClimateDataRequestModal"));
 
 interface PublicSiteProps {
   pathname: string;
@@ -385,14 +385,18 @@ const PublicSite = ({ pathname, search }: PublicSiteProps) => {
         <div className="public-container public-footer__bottom"><span>© Ghana Meteorological Agency 2026</span><span>Climate information for resilient decisions</span></div>
       </footer>
 
-      <ClimateDataRequestModal
-        open={dataRequestOpen}
-        regionOptions={geographyOptions.regionOptions}
-        districtOptions={geographyOptions.districtOptions}
-        geographyOptionsLoading={districtListQuery.isLoading}
-        geographyOptionsError={districtListQuery.isError}
-        onClose={() => setDataRequestOpen(false)}
-      />
+      {dataRequestOpen && (
+        <Suspense fallback={null}>
+          <ClimateDataRequestModal
+            open={dataRequestOpen}
+            regionOptions={geographyOptions.regionOptions}
+            districtOptions={geographyOptions.districtOptions}
+            geographyOptionsLoading={districtListQuery.isLoading}
+            geographyOptionsError={districtListQuery.isError}
+            onClose={() => setDataRequestOpen(false)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };

@@ -12,7 +12,6 @@ import MapSkeleton from "./components/Map/MapSkeleton";
 import Legend from "./components/Map/Legend";
 import Header from "./components/Header/Header";
 import MapLayerToggles from "./components/Sidebar/MapLayerToggles";
-import ClimateDataRequestModal from "./components/Downloads/ClimateDataRequestModal";
 import { buildDataRequestGeographyOptions } from "./components/Downloads/dataRequestForm";
 import TimelineBar from "./components/Timeline/TimelineBar";
 import CategoryTabs, { type Category } from "./components/Categories/CategoryTabs";
@@ -24,6 +23,8 @@ import { CookieConsentProvider } from "./hooks/useCookieConsent";
 const DistrictDetailPanel = lazy(() => import("./components/InfoPanel/DistrictDetailPanel"));
 const HelpOverlay = lazy(() => import("./components/Help/HelpOverlay"));
 const TourOverlay = lazy(() => import("./components/Tour/TourOverlay"));
+// The request form is ~1,000 lines and opens rarely: load it on first open.
+const ClimateDataRequestModal = lazy(() => import("./components/Downloads/ClimateDataRequestModal"));
 import {
   useDistricts,
   useClimateVariables,
@@ -511,14 +512,18 @@ function ClimateAtlas() {
           <HelpOverlay onClose={() => setHelpOpen(false)} onStartTour={handleOpenTour} />
         </Suspense>
       )}
-      <ClimateDataRequestModal
-        open={dataRequestOpen}
-        regionOptions={geographyOptions.regionOptions}
-        districtOptions={geographyOptions.districtOptions}
-        geographyOptionsLoading={loadingDistricts}
-        geographyOptionsError={districtsError}
-        onClose={() => setDataRequestOpen(false)}
-      />
+      {dataRequestOpen && (
+        <Suspense fallback={null}>
+          <ClimateDataRequestModal
+            open={dataRequestOpen}
+            regionOptions={geographyOptions.regionOptions}
+            districtOptions={geographyOptions.districtOptions}
+            geographyOptionsLoading={loadingDistricts}
+            geographyOptionsError={districtsError}
+            onClose={() => setDataRequestOpen(false)}
+          />
+        </Suspense>
+      )}
       {tourOpen && (
         <Suspense fallback={null}>
           <TourOverlay onClose={() => setTourOpen(false)} />
