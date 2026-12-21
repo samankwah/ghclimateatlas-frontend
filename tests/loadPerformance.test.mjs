@@ -10,7 +10,7 @@ test("hero photos ship as compressed WebP", async () => {
     readSource("../src/components/PublicSite/public-site.css"),
   ]);
 
-  assert.match(pages, /import heroImage from "\.\.\/\.\.\/assets\/gate-hero-storm-fields\.webp";/);
+  assert.match(pages, /import heroImage from "\.\.\/\.\.\/assets\/gate-hero-boti-ghana\.webp";/);
   assert.match(css, /url\("\.\.\/\.\.\/assets\/overview-hero-clouds\.webp"\)/);
 });
 

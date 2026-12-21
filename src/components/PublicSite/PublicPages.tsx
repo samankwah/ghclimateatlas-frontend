@@ -1,5 +1,5 @@
 import { lazy, Suspense, useMemo, useRef, useState } from "react";
-import heroImage from "../../assets/gate-hero-storm-fields.webp";
+import heroImage from "../../assets/gate-hero-boti-ghana.webp";
 import logo from "../../assets/smart-logo-gmet.webp";
 import { CLIMATE_STORIES } from "../../data/climateStories";
 import { INDICATOR_SUMMARY, INDICATOR_SUMMARY_PERIODS } from "../../data/indicatorSummary";
@@ -46,6 +46,14 @@ export const HomePage = () => (
         </div>
       </div>
       <div className="home-hero__credit">Authoritative climate information for resilient decisions</div>
+      <a
+        className="home-hero__photo-credit"
+        href="https://commons.wikimedia.org/wiki/File:Landscape_of_Boti,_Ghana,.jpg"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Photo: Boti, Eastern Region · Penwills, CC BY-SA 4.0
+      </a>
     </section>
   </main>
 );
