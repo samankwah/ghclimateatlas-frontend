@@ -9,10 +9,11 @@ fetch(`${API_BASE}/health`).catch(() => {});
 import { useState, useMemo, useCallback, useEffect, lazy, Suspense } from "react";
 import GhanaMap from "./components/Map/GhanaMap";
 import MapSkeleton from "./components/Map/MapSkeleton";
+import MapErrorOverlay from "./components/Map/MapErrorOverlay";
+import { getMapError } from "./utils/mapError";
 import Legend from "./components/Map/Legend";
 import Header from "./components/Header/Header";
 import MapLayerToggles from "./components/Sidebar/MapLayerToggles";
-import ClimateDataRequestModal from "./components/Downloads/ClimateDataRequestModal";
 import { buildDataRequestGeographyOptions } from "./components/Downloads/dataRequestForm";
 import TimelineBar from "./components/Timeline/TimelineBar";
 import CategoryTabs, { type Category } from "./components/Categories/CategoryTabs";
@@ -24,6 +25,8 @@ import { CookieConsentProvider } from "./hooks/useCookieConsent";
 const DistrictDetailPanel = lazy(() => import("./components/InfoPanel/DistrictDetailPanel"));
 const HelpOverlay = lazy(() => import("./components/Help/HelpOverlay"));
 const TourOverlay = lazy(() => import("./components/Tour/TourOverlay"));
+// The request form is ~1,000 lines and opens rarely: load it on first open.
+const ClimateDataRequestModal = lazy(() => import("./components/Downloads/ClimateDataRequestModal"));
 import {
   useDistricts,
   useClimateVariables,
@@ -303,6 +306,13 @@ function ClimateAtlas() {
     selectedParameterLabel,
   ]);
 
+  const mapError = getMapError({
+    districtsError: Boolean(districtsError),
+    climateError: Boolean(climateError),
+    hasClimateData: Boolean(climateData),
+    loadingClimate,
+  });
+
   return (
     <div className="climate-atlas-redesign">
       {/* Header with Legend */}
@@ -339,38 +349,11 @@ function ClimateAtlas() {
             floating
           />
 
-          {districtsError && (
-            <div className="error-overlay">
-              <div className="error-content">
-                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <circle cx="12" cy="12" r="10" />
-                  <line x1="12" y1="8" x2="12" y2="12" />
-                  <line x1="12" y1="16" x2="12.01" y2="16" />
-                </svg>
-                <h3>Unable to load map data</h3>
-                <p>Could not connect to the server. Please try again later.</p>
-                <button className="retry-btn" onClick={() => refetchDistricts()}>
-                  Retry
-                </button>
-              </div>
-            </div>
-          )}
-
-          {!districtsError && climateError && !climateData && !loadingClimate && (
-            <div className="error-overlay" role="alert">
-              <div className="error-content">
-                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                  <circle cx="12" cy="12" r="10" />
-                  <line x1="12" y1="8" x2="12" y2="12" />
-                  <line x1="12" y1="16" x2="12.01" y2="16" />
-                </svg>
-                <h3>Unable to load climate data</h3>
-                <p>The map is ready, but the values for this selection did not load.</p>
-                <button className="retry-btn" onClick={() => void refetchClimate()}>
-                  Retry
-                </button>
-              </div>
-            </div>
+          {mapError && (
+            <MapErrorOverlay
+              error={mapError}
+              onRetry={() => void (mapError === "districts" ? refetchDistricts() : refetchClimate())}
+            />
           )}
 
           {/* Skeleton scoped to map area only — header + controls remain visible.
@@ -511,14 +494,18 @@ function ClimateAtlas() {
           <HelpOverlay onClose={() => setHelpOpen(false)} onStartTour={handleOpenTour} />
         </Suspense>
       )}
-      <ClimateDataRequestModal
-        open={dataRequestOpen}
-        regionOptions={geographyOptions.regionOptions}
-        districtOptions={geographyOptions.districtOptions}
-        geographyOptionsLoading={loadingDistricts}
-        geographyOptionsError={districtsError}
-        onClose={() => setDataRequestOpen(false)}
-      />
+      {dataRequestOpen && (
+        <Suspense fallback={null}>
+          <ClimateDataRequestModal
+            open={dataRequestOpen}
+            regionOptions={geographyOptions.regionOptions}
+            districtOptions={geographyOptions.districtOptions}
+            geographyOptionsLoading={loadingDistricts}
+            geographyOptionsError={districtsError}
+            onClose={() => setDataRequestOpen(false)}
+          />
+        </Suspense>
+      )}
       {tourOpen && (
         <Suspense fallback={null}>
           <TourOverlay onClose={() => setTourOpen(false)} />

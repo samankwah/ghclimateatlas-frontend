@@ -13,6 +13,7 @@ import type {
   Period,
   Scenario,
 } from "../types/climate";
+import type { HeadlineFigures } from "../utils/headlineFigures";
 
 const PRODUCTION_API_BASE = "https://atlas.meteo.gov.gh/api";
 const SAME_ORIGIN_API_BASE = "/api";
@@ -107,6 +108,11 @@ export const fetchDistrictSummary = async (
   const response = await api.get<DistrictSummary>(`/districts/${districtId}/summary`, {
     params: { variable, scenario },
   });
+  return response.data;
+};
+
+export const fetchHeadlineFigures = async (): Promise<HeadlineFigures> => {
+  const response = await api.get<HeadlineFigures>("/climate/headlines");
   return response.data;
 };
 

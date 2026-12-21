@@ -1,10 +1,16 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import logo from "../../assets/smart-logo-gmet.webp";
+import { fetchHeadlineFigures } from "../../api/climate";
+import {
+  FALLBACK_HEADLINE_VALUES,
+  formatHeadlineFigures,
+  type HeadlineIndicatorValues,
+} from "../../utils/headlineFigures";
 import { useDistrictList } from "../../hooks/useClimateData";
 import { CLIMATE_STORIES } from "../../data/climateStories";
 import type { ClimateStory } from "../../types/story";
 import { DocumentsPageSkeleton, GuidePageSkeleton } from "../Loading/SkeletonLoaders";
-import ClimateDataRequestModal from "../Downloads/ClimateDataRequestModal";
 import { buildDataRequestGeographyOptions } from "../Downloads/dataRequestForm";
 import {
   caseStudyIdFromPathname,
@@ -26,6 +32,7 @@ import "./public-site.css";
 
 const DocumentsPage = lazy(() => import("./DocumentsPage"));
 const GuidePage = lazy(() => import("./GuidePage"));
+const ClimateDataRequestModal = lazy(() => import("../Downloads/ClimateDataRequestModal"));
 
 interface PublicSiteProps {
   pathname: string;
@@ -75,10 +82,10 @@ const routeMastheads: Partial<Record<PublicRoutePath, typeof defaultMasthead>> =
   },
 };
 
-const headerIndicators = [
-  { icon: "thermometer" as const, title: "Higher Temperatures", value: "+1.5°C", note: "by end of century" },
-  { icon: "rain" as const, title: "More Rainfall Variability", value: "+1.8%", note: "annual rainfall" },
-  { icon: "wave" as const, title: "Rise in Mean Sea Level", value: "0.4–0.7m", note: "along Ghana’s coast" },
+const buildHeaderIndicators = (values: HeadlineIndicatorValues) => [
+  { icon: "thermometer" as const, title: "Higher Temperatures", value: values.temperature, note: "by end of century" },
+  { icon: "rain" as const, title: "More Rainfall Variability", value: values.rainfall, note: "annual rainfall" },
+  { icon: "wave" as const, title: "Rise in Mean Sea Level", value: values.seaLevel, note: "along Ghana’s coast" },
 ];
 
 type HeroIndicatorTone = "coral" | "blue" | "teal" | "navy";
@@ -260,6 +267,20 @@ const PublicSite = ({ pathname, search }: PublicSiteProps) => {
   const isOverview = pathname === "/overview";
   const caseStudy = caseStudyFromPathname(pathname);
   const hasClimateHero = isOverview || Boolean(caseStudy) || ["/dashboard", "/case-studies", "/documents", "/guide"].includes(pathname);
+  // The indicator strip shows only on pages without their own hero.
+  const headlineQuery = useQuery({
+    queryKey: ["headline-figures"],
+    queryFn: fetchHeadlineFigures,
+    enabled: !isHome && !hasClimateHero,
+    staleTime: 60 * 60 * 1000,
+    retry: 1,
+  });
+  const headerIndicators = useMemo(
+    () => buildHeaderIndicators(
+      headlineQuery.data ? formatHeadlineFigures(headlineQuery.data) : FALLBACK_HEADLINE_VALUES,
+    ),
+    [headlineQuery.data],
+  );
   const masthead = caseStudy
     ? {
         kicker: `${caseStudy.category} · ${caseStudy.city}`,
@@ -385,14 +406,18 @@ const PublicSite = ({ pathname, search }: PublicSiteProps) => {
         <div className="public-container public-footer__bottom"><span>© Ghana Meteorological Agency 2026</span><span>Climate information for resilient decisions</span></div>
       </footer>
 
-      <ClimateDataRequestModal
-        open={dataRequestOpen}
-        regionOptions={geographyOptions.regionOptions}
-        districtOptions={geographyOptions.districtOptions}
-        geographyOptionsLoading={districtListQuery.isLoading}
-        geographyOptionsError={districtListQuery.isError}
-        onClose={() => setDataRequestOpen(false)}
-      />
+      {dataRequestOpen && (
+        <Suspense fallback={null}>
+          <ClimateDataRequestModal
+            open={dataRequestOpen}
+            regionOptions={geographyOptions.regionOptions}
+            districtOptions={geographyOptions.districtOptions}
+            geographyOptionsLoading={districtListQuery.isLoading}
+            geographyOptionsError={districtListQuery.isError}
+            onClose={() => setDataRequestOpen(false)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };
